@@ -56,7 +56,13 @@ return {
 
 			-- C/C++
 			formatting.clang_format,
-			cpplint.with({ args = { "--filter=-legal/copyright", "$FILENAME" } }),
+			-- Only enable cpplint where it is installed (it is not on Windows by default)
+			cpplint.with({
+				args = { "--filter=-legal/copyright", "$FILENAME" },
+				condition = function()
+					return vim.fn.executable("cpplint") == 1
+				end,
+			}),
 
 			-- Lua / Misc
 			formatting.stylua,
