@@ -3,10 +3,21 @@ return {
 		"mfussenegger/nvim-dap",
 		config = function()
 			local dap = require("dap")
+			-- Find lldb-dap on PATH so the same config works on Linux and Windows
+			local lldb_cmd = vim.fn.exepath("lldb-dap")
+			if lldb_cmd == "" then
+				lldb_cmd = vim.fn.exepath("lldb-vscode") -- name used by older LLVM releases
+			end
+			if lldb_cmd == "" then
+				lldb_cmd = "lldb-dap"
+			end
+			local is_windows = vim.fn.has("win32") == 1
 			dap.adapters.lldb = {
 				type = "executable",
-				command = "/usr/bin/lldb-dap",
+				command = lldb_cmd,
 				name = "lldb",
+				-- nvim-dap needs detached = false to spawn adapters on Windows
+				options = { detached = not is_windows },
 			}
 			dap.configurations.cpp = {
 				{
